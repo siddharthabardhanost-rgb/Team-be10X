@@ -41,26 +41,26 @@ export default function VideoDetails({ video }: Props) {
         />
       </div>
 
-      <div className="flex items-start justify-between mb-10">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">{video.title}</h2>
-          <p className="text-slate-500 mt-1 text-sm">
+      <div className="flex flex-col md:flex-row items-start justify-between mb-6 md:mb-10 gap-4 md:gap-0">
+        <div className="w-full">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 leading-tight">{video.title}</h2>
+          <p className="text-slate-500 mt-1 text-xs md:text-sm">
             Added: {new Date(video.dateUploaded).toLocaleDateString()} • {video.availableResolutions || 'N/A'} • {video.status === 3 ? 'Finished' : 'Processing'}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap md:flex-nowrap gap-2 w-full md:w-auto">
           <button 
             onClick={handleCopyAll}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-2"
+            className="flex-1 md:flex-none px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2"
           >
             {copiedField === 'all' ? <Check size={16} /> : <Copy size={16} />}
-            {copiedField === 'all' ? 'Copied' : 'Copy All Links'}
+            {copiedField === 'all' ? 'Copied' : 'Copy All'}
           </button>
           <a 
             href={video.directPlayUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 border border-slate-200 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors flex items-center justify-center"
+            className="flex-1 md:flex-none px-4 py-2 border border-slate-200 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors flex items-center justify-center"
           >
             Open in Tab
           </a>
@@ -106,32 +106,34 @@ function LinkRow({ label, url, fieldId, copiedField, onCopy, badge, hideOpen = f
           <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">{badge}</span>
         )}
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row gap-2">
         <code className="flex-1 bg-white border border-slate-200 px-3 py-2 rounded-lg text-xs font-mono text-slate-500 truncate select-all overflow-hidden flex items-center">
           {url}
         </code>
-        {!hideOpen && (
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition-all flex items-center justify-center"
-            title="Open in new tab"
+        <div className="flex gap-2">
+          {!hideOpen && (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 sm:flex-none px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition-all flex items-center justify-center"
+              title="Open in new tab"
+            >
+              <ExternalLink size={14} />
+            </a>
+          )}
+          <button
+            onClick={() => onCopy(url, fieldId)}
+            className={`flex-1 sm:flex-none px-4 py-2 bg-white border rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 min-w-[80px] ${
+              copiedField === fieldId 
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700' 
+                : 'border-slate-200 text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50'
+            }`}
           >
-            <ExternalLink size={14} />
-          </a>
-        )}
-        <button
-          onClick={() => onCopy(url, fieldId)}
-          className={`px-4 py-2 bg-white border rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 min-w-[80px] ${
-            copiedField === fieldId 
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-700' 
-              : 'border-slate-200 text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50'
-          }`}
-        >
-          {copiedField === fieldId ? <Check size={14} /> : <Copy size={14} />}
-          {copiedField === fieldId ? 'Copied' : 'Copy'}
-        </button>
+            {copiedField === fieldId ? <Check size={14} /> : <Copy size={14} />}
+            {copiedField === fieldId ? 'Copied' : 'Copy'}
+          </button>
+        </div>
       </div>
     </div>
   );

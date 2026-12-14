@@ -17,6 +17,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
+  const [mobileView, setMobileView] = useState<'list' | 'detail'>('list');
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -82,6 +83,7 @@ export default function App() {
         setError('No videos found. Try a different search term.');
       } else if (items.length > 0 && (!selectedVideo || !items.some((v: Video) => v.guid === selectedVideo.guid))) {
         setSelectedVideo(items[0]);
+        // Do not automatically switch to detail view on mobile when auto-selecting the first item
       }
     } catch (err: any) {
       if (err.name !== 'AbortError') {
@@ -101,6 +103,11 @@ export default function App() {
     searchTimeoutRef.current = window.setTimeout(() => {
       fetchVideos(searchTerm, searchTerm.trim().length > 2);
     }, 250);
+  };
+
+  const handleSelectVideo = (video: Video) => {
+    setSelectedVideo(video);
+    setMobileView('detail');
   };
 
   return (
@@ -202,8 +209,8 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex flex-1 overflow-hidden">
         {activeTab === 'library' && (
-          <div className="flex flex-1 overflow-hidden">
-            <aside className="w-[380px] bg-white border-r border-slate-200 flex flex-col shrink-0">
+          <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
+            <aside className={`w-full md:w-[380px] bg-white border-r border-slate-200 flex-col shrink-0 ${mobileView === 'detail' ? 'hidden md:flex' : 'flex'}`}>
               <div className="p-5 border-b border-slate-100">
                 <SearchInput onSearch={handleSearchInput} initialQuery={query} />
                 
@@ -250,7 +257,7 @@ export default function App() {
                         <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-3 px-2">Starred Favorites</span>
                         <VideoList 
                           videos={favorites} 
-                          onSelect={setSelectedVideo} 
+                          onSelect={handleSelectVideo} 
                           selectedId={selectedVideo?.guid}
                           favorites={favorites}
                           onToggleFavorite={toggleFavorite}
@@ -265,7 +272,7 @@ export default function App() {
                         </span>
                         <VideoList 
                           videos={results} 
-                          onSelect={setSelectedVideo} 
+                          onSelect={handleSelectVideo} 
                           selectedId={selectedVideo?.guid}
                           favorites={favorites}
                           onToggleFavorite={toggleFavorite}
@@ -285,7 +292,15 @@ export default function App() {
               </div>
             </aside>
 
-            <section className="flex-1 bg-white p-8 overflow-y-auto">
+            <section className={`flex-1 bg-white p-4 md:p-8 overflow-y-auto ${mobileView === 'list' ? 'hidden md:block' : 'block'}`}>
+              {selectedVideo && (
+                <button 
+                  onClick={() => setMobileView('list')}
+                  className="md:hidden flex items-center gap-2 text-indigo-600 font-bold mb-6 hover:bg-indigo-50 px-3 py-2 rounded-lg transition-colors"
+                >
+                  <span className="text-xl leading-none">&larr;</span> Back to Library
+                </button>
+              )}
               {selectedVideo ? (
                 <VideoDetails video={selectedVideo} />
               ) : (
@@ -323,6 +338,7 @@ export default function App() {
                       key={video.guid}
                       onClick={() => {
                         setSelectedVideo(video);
+                        setMobileView('detail');
                         setActiveTab('library');
                       }}
                       className="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-indigo-200 hover:shadow-md transition-all group relative"

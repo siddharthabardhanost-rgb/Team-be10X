@@ -29,7 +29,7 @@ export default function SearchInput({ onSearch, initialQuery = '' }: Props) {
       <input
         type="text"
         className="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all outline-none"
-        placeholder="Search videos by title..."
+        placeholder="Search videos by title or topic..."
         value={value}
         onChange={handleChange}
       />
